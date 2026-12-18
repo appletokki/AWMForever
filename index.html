@@ -21,6 +21,8 @@ p{margin:0}
 .msg{font-size:14px;color:var(--sub)}.msg.bad{color:var(--warn)}
 button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:42px}
 button{cursor:pointer}button:hover{background:var(--hover)}button:disabled{opacity:.6;cursor:default}
+a.dl{display:inline-flex;align-items:center;min-height:42px;padding:8px 16px;border-radius:8px;background:var(--accent);color:light-dark(#fff,#1b1210);font-weight:700;text-decoration:none}a.dl:hover{filter:brightness(1.1)}
+summary{cursor:pointer;font-size:14px;color:var(--sub);padding:4px 0}details ol{margin:4px 0 0;padding-left:22px;font-size:14px}
 button.main{background:var(--accent);border-color:var(--accent);color:light-dark(#fff,#1b1210);font-weight:700}
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 label{display:block;font-size:14px;color:var(--sub);margin-bottom:4px}
@@ -65,7 +67,7 @@ footer{margin-top:16px;font-size:13px;color:var(--sub)}a{color:var(--accent)}
 <body>
 <main>
 <h1>포에버 경매장 계산기</h1>
-<p class="sub">KR · PvP · 호드 시세로 계산합니다.</p>
+<p class="sub">KR · PvP · 호드 시세로 계산합니다. · <a href="#addon">게임용 애드온 다운로드</a></p>
 
 <div class="bar">
  <div><div id="asof">시세를 불러오는 중…</div><div id="msg" class="msg" role="status"></div></div>
@@ -131,6 +133,20 @@ footer{margin-top:16px;font-size:13px;color:var(--sub)}a{color:var(--accent)}
   <tbody id="qRows"></tbody></table></div>
 </div>
 <p class="sub" style="margin-top:12px">필요한 재료와 NPC 가격은 Polestar 가이드(던전 세트 2, 호드) 기준입니다. 수리비, 이동비, 던전에서 쓰는 물약은 포함하지 않습니다.</p>
+</section>
+
+<section class="card" id="addon" aria-labelledby="addonTitle">
+ <div style="display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between">
+  <div style="flex:1 1 320px"><strong id="addonTitle">게임 안에서 쓰는 애드온: Undercity Calc Forever</strong>
+   <p class="sub">경매장 매물을 직접 읽어 구매, 판매, 제작 손익, 0.5티어퀘 비용을 계산합니다. 재료 추적창과 메모장도 있습니다.</p></div>
+  <a class="dl" href="https://appletokki.github.io/wow-ah/UndercityCalc.zip?v=2.2" download="UndercityCalc.zip">애드온 다운로드 <span id="addonVer" style="font-weight:400;margin-left:8px">v2.2</span></a>
+ </div>
+ <details><summary>설치 방법</summary><ol>
+  <li>와우를 끄고, 받은 압축 파일을 풉니다.</li>
+  <li><b>UndercityCalc</b> 폴더를 와우 설치 폴더의 <b>_forever_\Interface\AddOns</b> 안에 넣습니다.</li>
+  <li>와우를 켜고, 캐릭터 선택 화면의 애드온 목록에서 켜져 있는지 확인합니다.</li>
+  <li>게임 채팅창에 <b>/경매계산</b>을 입력하거나 미니맵 버튼을 누릅니다.</li>
+ </ol></details>
 </section>
 
 <footer>
