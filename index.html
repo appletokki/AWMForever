@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포에버 경매장 계산기 (KR PvP 호드)</title>
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f5f2,#17181b);--card:light-dark(#fff,#202226);--line:light-dark(#dcd9d2,#34373d);
+ --text:light-dark(#22211f,#e9e7e2);--sub:light-dark(#65625c,#a09d96);--accent:light-dark(#9a2f1f,#e8806c);
+ --gold:light-dark(#8a6100,#f0c14b);--silver:light-dark(#5b6470,#c3cad3);--copper:light-dark(#9a4f1c,#dd9563);
+ --warn:light-dark(#8f5200,#f0b45c);--hover:light-dark(#f1eee8,#2b2e34)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 16px 48px}
+h1{font-size:24px;margin:0 0 4px}
+p{margin:0}
+.sub{color:var(--sub);font-size:14px}
+.bar,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.msg{font-size:14px;color:var(--sub)}.msg.bad{color:var(--warn)}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:42px}
+button{cursor:pointer}button:hover{background:var(--hover)}button:disabled{opacity:.6;cursor:default}
+button.main{background:var(--accent);border-color:var(--accent);color:light-dark(#fff,#1b1210);font-weight:700}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--sub);margin-bottom:4px}
+form{display:grid;grid-template-columns:1fr 120px auto;gap:10px;align-items:end}
+.find{position:relative}.find input,.qty input{width:100%}
+#list{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:8px;max-height:340px;overflow:auto;box-shadow:0 8px 24px #0004}
+#list li{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:6px;cursor:pointer}
+#list li[aria-selected=true],#list li:hover{background:var(--hover)}
+#list li.none{cursor:default;color:var(--sub)}
+small{display:block;font-size:12px;color:var(--sub);font-weight:400}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--sub);font-weight:400;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:150px}
+td input{width:74px;text-align:right;padding:6px 8px;min-height:36px}
+td input.paid{width:88px}td input:invalid{border-color:var(--warn)}
+td button{min-height:36px;padding:4px 10px}
+.g{color:var(--gold)}.s{color:var(--silver)}.c{color:var(--copper)}
+.warn{color:var(--warn)}
+.total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;padding-top:14px}
+.total output{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.empty{padding:22px 8px;color:var(--sub);text-align:center}
+.poor{color:var(--sub)}.uncommon{color:light-dark(#187a12,#4fd644)}.rare{color:light-dark(#0059b8,#5aa5ff)}.epic{color:light-dark(#8126c4,#c583f5)}.legendary{color:light-dark(#a85400,#ff9a3d)}
+footer{margin-top:16px;font-size:13px;color:var(--sub)}a{color:var(--accent)}
+.tabs{display:flex;gap:4px;margin-top:18px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;padding:8px 16px;color:var(--sub)}
+.tabs button[aria-selected=true]{color:var(--text);font-weight:700;border-bottom-color:var(--accent)}
+.sum{display:grid;gap:6px;margin:14px 0 0}.sum div{display:flex;justify-content:space-between;gap:16px}
+.sum dt{color:var(--sub)}.sum dd{margin:0;font-variant-numeric:tabular-nums;text-align:right}
+.sum .big{border-top:1px solid var(--line);padding-top:10px;align-items:baseline}.sum .big dt{color:var(--text);font-weight:700}.sum .big dd{font-size:26px;font-weight:700}
+.step td{background:var(--hover);font-weight:700}.step label{display:flex;gap:10px;align-items:center;margin:0;font-size:16px;color:var(--text);cursor:pointer}
+.step input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--accent);flex:none}
+.done{opacity:.55}
+#discs{display:flex;flex-wrap:wrap;gap:10px 28px}.opt{border:0;margin:0;padding:0;display:flex;gap:6px 18px;flex-wrap:wrap}.opt legend{font-size:14px;color:var(--sub);padding:0;margin-bottom:4px}
+.opt label{display:flex;gap:8px;align-items:center;min-height:42px;margin:0;font-size:16px;color:var(--text);cursor:pointer}
+.opt input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--accent)}
+[hidden]{display:none!important}
+@media(max-width:560px){form{grid-template-columns:1fr auto}.find{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<h1>포에버 경매장 계산기</h1>
+<p class="sub">KR · PvP · 호드 시세로 계산합니다.</p>
+
+<div class="bar">
+ <div><div id="asof">시세를 불러오는 중…</div><div id="msg" class="msg" role="status"></div></div>
+ <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end"><div><label for="basis">계산 기준 가격</label>
+   <select id="basis">
+    <option value="min_buyout">최저 즉시 구매가</option>
+    <option value="median">현재 매물 중앙값</option>
+    <option value="median_7d">최근 7일 중앙값</option>
+   </select></div>
+ <button id="refresh" type="button">시세 새로 받기</button></div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="계산기 종류">
+ <button type="button" role="tab" id="tab-cart" aria-controls="pane-cart">아이템 계산기</button>
+ <button type="button" role="tab" id="tab-quest" aria-controls="pane-quest">0.5 퀘스트 계산기</button>
+</div>
+
+<section id="pane-cart" role="tabpanel" aria-labelledby="tab-cart">
+
+<div class="card">
+ <form id="add" autocomplete="off">
+  <div class="find">
+   <label for="q">아이템 이름</label>
+   <input id="q" role="combobox" aria-expanded="false" aria-controls="list" aria-autocomplete="list" placeholder="예: 룬무늬 옷감, 구리 주괴">
+   <ul id="list" role="listbox" hidden></ul>
+  </div>
+  <div class="qty"><label for="n">개수</label><input id="n" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
+  <button class="main">추가</button>
+ </form>
+ <p id="formMsg" class="msg bad" role="alert"></p>
+</div>
+
+<div class="card">
+ <div style="display:flex;gap:16px;justify-content:space-between;align-items:center"><p class="sub">이미 산 아이템은 산 가격을 넣으면 시세 대신 그 값으로 계산합니다. 산 가격은 1개 기준 골드입니다. 12골드 50실버는 12.5, 20개를 250골드에 샀으면 250/20으로 넣으세요.</p><button id="clear" style="flex:none" type="button">모두 지우기</button></div>
+ <div class="scroll"><table>
+  <thead><tr><th>아이템</th><th>개수</th><th>산 가격(1개)</th><th>단가</th><th>현재 매물</th><th>소계</th><th><span class="sub">삭제</span></th></tr></thead>
+  <tbody id="rows"></tbody></table></div>
+ <div class="total"><span id="totalNote" class="sub"></span><output id="total"></output></div>
+</div>
+</section>
+
+<section id="pane-quest" role="tabpanel" aria-labelledby="tab-quest" hidden>
+<div class="card">
+ <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:end">
+  <div><label for="cls">직업</label><select id="cls"></select></div>
+  <div id="discs"><fieldset class="opt"><legend>은빛 여명회 평판 할인</legend>
+   <label><input type="checkbox" id="rep">우호적 10%</label>
+  </fieldset>
+  <fieldset class="opt"><legend>유산 상점 할인</legend>
+   <label><input type="radio" name="disc" value="0">없음</label>
+   <label><input type="radio" name="disc" value="5">5%</label>
+   <label><input type="radio" name="disc" value="10">10%</label>
+  </fieldset></div>
+  <button id="qReset" type="button">보유·가격·완료 초기화</button>
+ </div>
+ <dl id="qSum" class="sum"></dl>
+ <p id="qNote" class="msg bad"></p>
+</div>
+<div class="card">
+ <p class="sub">끝낸 퀘스트는 체크하고, 이미 가진 재료는 보유에 개수를 넣으세요. 산 가격을 넣으면 쓴 돈으로 합산합니다. 돈이 들지 않는 퀘스트는 생략했습니다.<br>산 가격은 1개 기준 골드입니다. 12골드 50실버는 12.5, 20개를 250골드에 샀으면 250/20으로 넣으세요.</p>
+ <div class="scroll"><table>
+  <thead><tr><th>퀘스트 · 필요한 것</th><th>필요</th><th>보유</th><th>산 가격(1개)</th><th>단가</th><th>남은 비용</th></tr></thead>
+  <tbody id="qRows"></tbody></table></div>
+</div>
+<p class="sub" style="margin-top:12px">필요한 재료와 NPC 가격은 Polestar 가이드(던전 세트 2, 호드) 기준입니다. 수리비, 이동비, 던전에서 쓰는 물약은 포함하지 않습니다.</p>
+</section>
+
+<footer>
+ 시세 출처: <a href="https://wow.gg/auction-house/forever" target="_blank" rel="noopener">Data: wow.gg</a> (Blizzard 게임 데이터 API 기반) ·
+ <a href="https://wow.gg/ko/auction-house/forever?region=kr&amp;ruleset=pvp&amp;faction=horde" target="_blank" rel="noopener">원본 시세 페이지</a><br>
+ 최저가 기준 합계는 모든 개수를 최저가 하나로 살 수 있다고 본 값입니다. 실제로는 싼 매물이 먼저 소진되어 더 비쌀 수 있습니다. 경매장 수수료는 포함하지 않습니다.
+</footer>
+</main>
+
+<script src="names_ko.js"></script>
+<script>
+"use strict";
+const API="https://b-public-api-prod-production.up.railway.app/api/public/v1/forever/ah";
+const MARKET="forever.pvp.horde.kr";
+const POLL=15*60e3, RETRY=60e3, STALE=6*3600e3;   // API 안내: 15분보다 자주 확인하지 않기
+const KO=window.NAMES_KO||{};
+const $=id=>document.getElementById(id);
+const store={
+ get(k,d){try{const v=localStorage.getItem("ahcalc."+k);return v?JSON.parse(v):d}catch{return d}},
+ set(k,v){try{localStorage.setItem("ahcalc."+k,JSON.stringify(v))}catch{}}
+};
+let market=store.get("market",null);      // {etag,captured_at,columns,rows}
+let catalog=store.get("catalog",null);    // {etag,rows:[[id,en,quality]]}
+let nextCheck=store.get("nextCheck",0);   // 이 시각 전에는 서버에 묻지 않음
+let cart=store.get("cart",[]).filter(x=>x.id&&!x.note);   // [{id,n}]
+let prices=new Map(), items=new Map(), picked=null, shown=[], active=-1, busy=false;
+
+/* ---------- 데이터 ---------- */
+function rebuild(){
+ prices=new Map();
+ if(market) for(const r of market.rows) prices.set(r[0],Object.fromEntries(market.columns.map((c,i)=>[c,r[i]])));
+ items=new Map();
+ const put=(id,en,q)=>{const ko=KO[id]||en||"아이템 "+id;items.set(id,{id,ko,en:en||"",q:q||"",key:norm(ko),keyEn:norm(en||"")})};
+ if(catalog) for(const [id,en,q] of catalog.rows) put(id,en,q);
+ else for(const id in KO) put(+id);
+ for(const id of prices.keys()) if(!items.has(id)) put(id);
+}
+const norm=s=>s.toLowerCase().replace(/[\s"'’:·-]/g,"");
+const priceOf=id=>{const p=prices.get(id);const v=p?p[$("basis").value]:null;return Number.isFinite(v)?v:null};
+const costOf=x=>x.p!==undefined?x.p:priceOf(x.id);   // 산 가격이 있으면 시세보다 우선
+
+async function getJson(url){
+ const r=await fetch(url,{cache:"no-cache"});
+ if(!r.ok){const e=new Error(r.status===429?"요청 한도에 걸렸습니다":"서버 응답 오류 "+r.status);e.wait=Number(r.headers.get("Retry-After"))*1e3||0;throw e}
+ return r.json();
+}
+async function refresh(manual){
+ const now=Date.now();
+ if(busy) return;
+ if(now<nextCheck){
+  if(manual) say(`조금 전에 확인했습니다. ${Math.ceil((nextCheck-now)/60e3)}분 뒤에 다시 확인할 수 있습니다. 원본 시세는 약 1시간마다 바뀝니다.`);
+  return;
+ }
+ busy=true;$("refresh").disabled=true;say("최신 시세를 확인하는 중…");
+ nextCheck=now+RETRY;store.set("nextCheck",nextCheck);
+ try{
+  const ix=(await getJson(API)).data;
+  const m=ix.markets.find(x=>x.id===MARKET), c=ix.catalog.find(x=>x.locale==="en");
+  if(!m) throw new Error("KR PvP 호드 시장을 찾지 못했습니다");
+  const [nm,nc]=await Promise.all([
+   market&&market.etag===m.etag?null:getJson(`${API}/markets/${MARKET}`),
+   catalog&&c&&catalog.etag===c.etag?null:getJson(`${API}/items?locale=en`).catch(()=>null)]);
+  if(nm){
+   if(nm.units!=="copper per unit"||!nm.columns.includes("min_buyout")) throw new Error("시세 형식이 바뀌어 읽을 수 없습니다");
+   market={etag:m.etag,captured_at:nm.captured_at,columns:nm.columns,rows:nm.rows};store.set("market",market);
+  }
+  if(nc){catalog={etag:c.etag,rows:nc.rows.map(r=>[r[0],r[1],r[2]])};store.set("catalog",catalog)}
+  nextCheck=Date.now()+POLL;store.set("nextCheck",nextCheck);
+  say(nm?"새 시세를 받았습니다.":"이미 최신 시세입니다.");
+  rebuild();
+ }catch(e){
+  nextCheck=Date.now()+Math.max(RETRY,e.wait||0);store.set("nextCheck",nextCheck);
+  const why=e instanceof TypeError?"서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요":e.message;
+  say(`${why}. ${market?"저장해 둔 시세로 계산합니다. ":""}${Math.ceil((nextCheck-Date.now())/60e3)}분 뒤에 다시 시도합니다.`,true);
+ }finally{busy=false;$("refresh").disabled=false;render()}
+}
+function say(t,bad){$("msg").textContent=t;$("msg").classList.toggle("bad",!!bad)}
+
+/* ---------- 표시 ---------- */
+function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props||{});e.append(...kids);return e}
+function money(v){
+ v=Math.round(v);
+ const f=document.createDocumentFragment(),g=Math.floor(v/1e4),s=Math.floor(v/100)%100,c=v%100,out=[];
+ if(g) out.push(el("span",{className:"g"},g.toLocaleString("ko-KR")+"골드"));
+ if(s) out.push(el("span",{className:"s"},s+"실버"));
+ if(c||!out.length) out.push(el("span",{className:"c"},c+"코퍼"));
+ out.forEach((x,i)=>{if(i)f.append(" ");f.append(x)});return f;
+}
+// "12.5"(골드), "12골드 50실버", "250/20"(총액/개수) → 1개당 코퍼. 빈칸은 null, 읽을 수 없으면 NaN
+function readMoney(s){
+ s=s.trim().replace(/,/g,"");if(!s) return null;
+ const cut=s.split("/");if(cut.length>2) return NaN;
+ const per=cut.length===2?(/^\s*\d+\s*개?\s*$/.test(cut[1])?parseInt(cut[1],10):0):1;if(!per) return NaN;
+ const a=cut[0].trim();let v;
+ if(/^(\d+\.?\d*|\.\d+)$/.test(a)) v=Number(a)*1e4;
+ else{const m=a.match(/^(?:(\d+(?:\.\d+)?)\s*(?:골드|골|g))?\s*(?:(\d+)\s*(?:실버|실|s))?\s*(?:(\d+)\s*(?:코퍼|쿠퍼|코|c))?$/i);
+  if(!m||!m[0]) return NaN;v=(m[1]||0)*1e4+(m[2]||0)*100+ +(m[3]||0)}
+ return v<=1e11?Math.round(v)/per:NaN;
+}
+// 산 가격 입력칸. save(코퍼 또는 null)
+function paidInput(name,v,save){
+ const has=v!==null&&v!==undefined;
+ const i=el("input",{type:"text",className:"paid",placeholder:"골드",value:has?String(Math.round(v)/1e4):"",ariaLabel:name+" 산 가격 (1개, 골드)"});
+ i.oninput=()=>i.setCustomValidity("");
+ i.onchange=()=>{const n=readMoney(i.value);if(Number.isNaN(n)){i.setCustomValidity("12.5, 12골드 50실버, 250/20 처럼 넣어 주세요.");i.reportValidity();return}save(n)};
+ return el("td",{},i,has?el("small",{},money(v)):"");
+}
+// 다시 그려도 Tab으로 옮겨 간 칸의 초점을 지킴
+function keepFocus(body,draw){
+ const i=[...$(body).querySelectorAll("input")].indexOf(document.activeElement);draw();
+ const e=$(body).querySelectorAll("input")[i];if(e){e.focus();if(e.type!=="checkbox")e.select()}
+}
+const later=(body,draw)=>setTimeout(()=>keepFocus(body,draw),200);
+const when=t=>new Date(t).toLocaleString("ko-KR",{month:"long",day:"numeric",hour:"numeric",minute:"2-digit"});
+function render(){
+ if(market){
+  const old=Date.now()-Date.parse(market.captured_at)>STALE;
+  $("asof").textContent=`시세 기준: ${when(market.captured_at)} · 아이템 ${market.rows.length.toLocaleString()}종${old?" (6시간 넘은 시세)":""}`;
+  $("asof").className=old?"warn":"";
+ }else $("asof").textContent=busy?"시세를 불러오는 중…":"받아 둔 시세가 없습니다.";
+ const body=$("rows");body.replaceChildren();
+ if(!cart.length) body.append(el("tr",{},el("td",{colSpan:7,className:"empty"},"아이템을 검색해 추가하세요.")));
+ cart.forEach((x,i)=>{
+  const it=items.get(x.id)||{ko:KO[x.id]||"아이템 "+x.id,en:"",q:""},p=prices.get(x.id);
+  const qty=el("input",{type:"number",min:1,step:1,value:x.n,ariaLabel:it.ko+" 개수"});
+  qty.onchange=()=>{const n=readQty(qty.value);if(n){x.n=n;store.set("cart",cart)}later("rows",render)};
+  const del=el("button",{type:"button",ariaLabel:it.ko+" 삭제",onclick(){cart.splice(i,1);store.set("cart",cart);render()}},"✕");
+  const unit=costOf(x),have=p?p.quantity:0,mine=x.p!==undefined;
+  body.append(el("tr",{},
+   el("td",{},el("span",{className:it.q},it.ko),el("small",{},it.en&&it.en!==it.ko?it.en:"")),
+   el("td",{},qty),
+   paidInput(it.ko,x.p,v=>{if(v===null)delete x.p;else x.p=v;store.set("cart",cart);later("rows",render)}),
+   el("td",{},unit===null?el("span",{className:"warn"},"시세 없음"):money(unit),mine?el("small",{},"산 가격"):""),
+   el("td",{},have.toLocaleString()+"개",!mine&&have&&have<x.n?el("small",{className:"warn"},"매물 부족"):""),
+   el("td",{},unit===null?"—":money(unit*x.n)),
+   el("td",{},del)));
+ });
+ const ok=cart.filter(x=>costOf(x)!==null),none=cart.length-ok.length;
+ $("total").replaceChildren(ok.length||!cart.length?money(ok.reduce((a,x)=>a+costOf(x)*x.n,0)):"시세 없음");
+ $("totalNote").textContent=`합계 (${$("basis").selectedOptions[0].text} 기준${cart.some(x=>x.p!==undefined)?", 산 가격 우선":""})`+(none?` · 시세 없는 ${none}종 제외`:"");
+ $("clear").disabled=!cart.length;
+ renderQuest();
+}
+
+/* ---------- 0.5 퀘스트 (출처: Polestar 가이드 dungeon-set-2, 호드) ---------- */
+// 직업별 [손목, 허리, 장갑, 발, 다리, 어깨, 머리, 가슴]: [아이템, 이름, 얻는 곳]
+const BARON="스트라솔름 남작 리븐데어",HEAD="스칼로맨스 암흑스승 간들링",CHEST="검은바위 첨탑 상층 사령관 드라키사스";
+const GEAR={
+ "사제":[[16697],[16696],[16692],["기원의 덧신","스트라솔름 냉혈한 말레키"],["기원의 스커트",BARON],["기원의 어깨보호대","검은바위 첨탑 상층 화염고리 솔라카르"],["기원의 관",HEAD],["기원의 로브",CHEST]],
+ "마법사":[[16683],[16685],[16684],["원소술사 장화","스트라솔름 하스싱어 포레스턴"],["원소술사 다리보호구",BARON],["원소술사 어깨보호대","스칼로맨스 라스 프로스트위스퍼"],["원소술사 관",HEAD],["원소술사 로브",CHEST]],
+ "흑마법사":[[16703],[16702],[16705],["공포의안개 신발","스트라솔름 남작부인 아나스타리"],["공포의안개 다리보호구",BARON],["공포의안개 어깨보호대","스칼로맨스 잔다이스 바로브"],["공포의안개 복면",HEAD],["공포의안개 로브",CHEST]],
+ "도적":[[16710],[16713],[16712],["어둠추적자 장화","스칼로맨스 들창어금니"],["어둠추적자 바지",BARON],["어둠추적자 어깨갑옷","스트라솔름 포병대장 윌리"],["어둠추적자 모자",HEAD],["어둠추적자 튜닉",CHEST]],
+ "드루이드":[[16714],[16716],[16717],["자연의정수 장화","검은바위 첨탑 하층 여왕 불그물거미"],["자연의정수 킬트",BARON],["자연의정수 어깨갑옷","검은바위 첨탑 하층 흉포한 기즈룰"],["자연의정수 두건",HEAD],["자연의정수 조끼",CHEST]],
+ "사냥꾼":[[16681],[16680],[16676],["야수추적자 장화","스트라솔름 네룹엔칸"],["야수추적자 바지",BARON],["야수추적자 어깨보호대","검은바위 첨탑 하층 대군주 웜타라크"],["야수추적자 모자",HEAD],["야수추적자 튜닉",CHEST]],
+ "주술사":[[16671],[16673],[16672],["정령의 장화","검은바위 첨탑 하층 대군주 오모크"],["정령의 킬트",BARON],["정령의 어깨갑옷","검은바위 첨탑 상층 기스"],["정령의 코이프",HEAD],["정령의 조끼",CHEST]],
+ "전사":[[16735],[16736],[16737],["용맹의 장화","스칼로맨스 사자 키르토노스"],["용맹의 다리갑옷",BARON],["용맹의 어깨갑옷","검은바위 첨탑 상층 대족장 렌드 블랙핸드"],["용맹의 투구",HEAD],["용맹의 흉갑",CHEST]],
+ "성기사":[[16722],[16723],[16724],["성전사 장화","스트라솔름 발나자르"],["성전사 다리갑옷",BARON],["성전사 어깨갑옷","검은바위 첨탑 상층 괴수"],["성전사 투구",HEAD],["성전사 흉갑",CHEST]]};
+// 항목: {id,n} 경매장 · {gear} 세트 부위 · {fee,v} 퀘스트 반납 골드(코퍼) · {fee,v,shop} 상점 구매, 유산(흥정) 할인 대상 · rep: 평판 할인 대상
+const QUESTS=[
+ ["진지한 제안",[{gear:0},{fee:"모크바르에게 내는 골드",v:200000,note:"퀘스트 반납 골드"}]],
+ ["심령체 추출기",[{id:16006,n:1},{id:16203,n:4},{id:13423,n:10},{fee:"먹스에게 내는 골드",v:400000,note:"퀘스트 반납 골드"}]],
+ ["심령체 수집",[{id:9061,n:20,note:"추출기를 놓을 때마다 1개 사용. 앞 퀘스트 보상으로 8개를 받으니 여유분입니다"}]],
+ ["별난 상인",[{fee:"악령의 제어봉",shop:true,v:400000,note:"여명의 설원 비엘에게 구입"}]],
+ ["정당한 대가",[{gear:1},{gear:2}]],
+ ["안시온의 이상한 부탁",[{id:11371,n:3},{id:12810,n:20},{id:14342,n:3},{id:15407,n:4}]],
+ ["주동자의 마법",[{id:20520,n:4},{id:14344,n:8}]],
+ ["안시온의 작별 인사",[{gear:3},{gear:4},{gear:5}]],
+ ["세 고위 정령의 불꽃",[{fee:"성스러운 화로",shop:true,rep:true,v:1333333,note:"은빛 여명회 병참장교에게 구입. 우호적 평판부터 살 수 있음"}]],
+ ["마지막 준비",[{id:13512,n:1}]],
+ ["마지막을 위한 최고의 것",[{gear:6},{gear:7}]]];
+let quest=store.get("quest",null)||{cls:store.get("setClass","사제"),own:{},done:{}};
+if(!GEAR[quest.cls]) quest.cls="사제";
+quest.paid=quest.paid||{};               // 산 가격 {키:1개당 코퍼}
+if(quest.rep===undefined) quest.rep=10;  // 화로를 살 수 있는 평판이면 10% 할인을 받으므로 기본 적용
+function questItem(x){
+ if(x.fee){
+  const off=x.shop?quest.disc||0:0,rep=x.rep?quest.rep:0,by=[rep?`평판 ${rep}%`:"",off?`유산 ${off}%`:""].filter(Boolean).join(", ");
+  return {key:x.fee,name:x.fee,n:1,unit:Math.round(x.v*(100-rep)/100*(100-off)/100),kind:x.shop?"shop":"npc",note:x.note+(by?` · ${by} 할인 적용`:"")};
+ }
+ const g=x.gear===undefined?null:GEAR[quest.cls][x.gear];
+ if(g&&typeof g[0]==="string") return {key:g[0],name:g[0],n:1,unit:null,kind:"drop",note:g[1]};
+ const id=g?g[0]:x.id,it=items.get(id)||{ko:KO[id]||"아이템 "+id,q:""};
+ return {key:String(id),name:it.ko,q:it.q,n:g?1:x.n,unit:priceOf(id),kind:g?"gear":"mat",note:x.note,have:(prices.get(id)||{}).quantity||0};
+}
+function renderQuest(){
+ const body=$("qRows"),left={mat:0,gear:0,shop:0,npc:0},none=[],skip=[];let all=0,spent=0;body.replaceChildren();
+ QUESTS.forEach(([name,list],i)=>{
+  const done=!!quest.done[i],rows=[];let sub=0,unknown=false;
+  for(const x of list){
+   const q=questItem(x),own=Math.min(q.n,quest.own[q.key]||0),need=done?0:q.n-own;
+   if(q.unit!==null){all+=q.unit*q.n;left[q.kind]+=q.unit*need;sub+=q.unit*need}
+   else if(q.kind!=="drop"&&need){none.push(q.name);unknown=true}
+   const got=q.n-need,mine=quest.paid[q.key],fixed=q.kind==="shop"||q.kind==="npc",paid=mine!==undefined?mine:fixed?q.unit:null;
+   if(got&&q.kind!=="drop"){if(paid===null)skip.push(q.name);else spent+=paid*got}
+   const inp=el("input",{type:"number",min:0,max:q.n,step:1,value:own,disabled:done,ariaLabel:q.name+" 보유 개수"});
+   inp.onchange=()=>{const n=Number(inp.value);if(Number.isInteger(n)&&n>=0){quest.own[q.key]=Math.min(n,q.n);if(!n)delete quest.paid[q.key];store.set("quest",quest)}later("qRows",renderQuest)};
+   // 산 가격만 넣으면 필요한 만큼 다 산 것으로 봄
+   const pay=v=>{if(v===null)delete quest.paid[q.key];else{quest.paid[q.key]=v;if(!quest.own[q.key])quest.own[q.key]=q.n}store.set("quest",quest);later("qRows",renderQuest)};
+   const short=q.have!==undefined&&need>0&&q.have>0&&q.have<need;
+   rows.push(el("tr",{className:done?"done":""},
+    el("td",{},el("span",{className:q.q||""},q.name),q.note?el("small",{},q.note):"",short?el("small",{className:"warn"},`매물 부족 (${q.have}개)`):""),
+    el("td",{},String(q.n)),el("td",{},inp),
+    q.kind==="drop"?el("td",{},"—"):paidInput(q.name,mine,pay),
+    el("td",{},q.kind==="drop"?el("span",{className:"sub"},"던전 획득"):q.unit===null?el("span",{className:"warn"},"시세 없음"):money(q.unit)),
+    el("td",{},q.kind==="drop"||q.unit===null&&need?"—":money(q.unit*need),got&&q.kind!=="drop"&&paid!==null?el("small",{},"쓴 돈 ",money(paid*got)):"")));
+  }
+  const box=el("input",{type:"checkbox",checked:done});
+  box.onchange=()=>{if(box.checked)quest.done[i]=true;else delete quest.done[i];store.set("quest",quest);renderQuest()};
+  const free=list.every(x=>questItem(x).kind==="drop");
+  body.append(el("tr",{className:"step"},el("td",{colSpan:5},el("label",{},box,`${i+1}. ${name}`)),
+   el("td",{},done?"완료":free?"—":!sub&&unknown?"시세 없음":money(sub))),...rows);
+ });
+ const total=left.mat+left.gear+left.shop+left.npc,line=(t,v,c)=>el("div",{className:c||""},el("dt",{},t),el("dd",{},money(v)));
+ $("qSum").replaceChildren(line("경매장 재료",left.mat),line("경매장 세트 부위",left.gear),line("상점 구매",left.shop),line("퀘스트 반납 골드",left.npc),line("남은 비용 합계",total,"big"));
+ if(spent||all!==total) $("qSum").append(line("이미 쓴 돈",spent),line("총 비용 (쓴 돈 + 남은 비용)",spent+total),line("지금 시세로 전부 살 때",all));
+ $("qNote").textContent=[none.length?`시세가 없어 합계에서 뺀 것: ${none.join(", ")}`:"",skip.length?`산 가격이 없어 쓴 돈에서 뺀 것: ${skip.join(", ")}`:""].filter(Boolean).join(" · ");
+}
+$("cls").append(...Object.keys(GEAR).map(c=>new Option(c,c)));
+$("cls").value=quest.cls;
+$("cls").onchange=()=>{quest.cls=$("cls").value;store.set("quest",quest);renderQuest()};
+for(const r of document.getElementsByName("disc")){
+ r.checked=Number(r.value)===(quest.disc||0);
+ r.onchange=()=>{quest.disc=Number(r.value);store.set("quest",quest);renderQuest()};
+}
+$("rep").checked=!!quest.rep;
+$("rep").onchange=()=>{quest.rep=$("rep").checked?10:0;store.set("quest",quest);renderQuest()};
+$("qReset").onclick=()=>{if(confirm("보유 개수, 산 가격, 완료 표시를 모두 지울까요?")){quest.own={};quest.paid={};quest.done={};store.set("quest",quest);renderQuest()}};
+
+/* ---------- 탭 ---------- */
+const TABS=["cart","quest"];
+function showTab(t){
+ for(const x of TABS){const on=x===t;$("tab-"+x).setAttribute("aria-selected",String(on));$("tab-"+x).tabIndex=on?0:-1;$("pane-"+x).hidden=!on}
+ store.set("tab",t);
+}
+TABS.forEach((t,i)=>{
+ $("tab-"+t).onclick=()=>showTab(t);
+ $("tab-"+t).onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){const o=TABS[1-i];showTab(o);$("tab-"+o).focus()}};
+});
+showTab(TABS.includes(store.get("tab"))?store.get("tab"):"cart");
+
+/* ---------- 검색·추가 ---------- */
+const readQty=v=>{const n=Number(v);return Number.isInteger(n)&&n>0&&n<=1e7?n:0};
+function search(t){
+ const k=norm(t),words=t.split(/\s+/).map(norm).filter(Boolean);if(!k) return [];
+ const hit=[];
+ for(const it of items.values()){
+  const a=it.key.indexOf(k),b=it.keyEn.indexOf(k);
+  if(a<0&&b<0&&!words.every(w=>it.key.includes(w))&&!words.every(w=>it.keyEn.includes(w))) continue;
+  const full=it.key===k||it.keyEn===k,start=a===0||b===0;
+  hit.push([(full?0:start?2:a>=0||b>=0?4:6)+(prices.has(it.id)?0:1),it]);
+ }
+ return hit.sort((x,y)=>x[0]-y[0]||x[1].ko.length-y[1].ko.length||x[1].ko.localeCompare(y[1].ko,"ko")).slice(0,30).map(x=>x[1]);
+}
+function openList(){
+ const t=$("q").value.trim(),ul=$("list");shown=search(t);active=shown.length?0:-1;ul.replaceChildren();
+ shown.forEach((it,i)=>{
+  const v=priceOf(it.id);
+  const li=el("li",{id:"o"+i},el("span",{},el("span",{className:it.q},it.ko),el("small",{},it.en!==it.ko?it.en:"")),v===null?el("span",{className:"sub"},"시세 없음"):el("span",{},money(v)));
+  li.setAttribute("role","option");li.onmousedown=e=>{e.preventDefault();pick(it)};ul.append(li);
+ });
+ if(t&&!shown.length) ul.append(el("li",{className:"none"},"찾는 아이템이 없습니다."));
+ ul.hidden=!t;$("q").setAttribute("aria-expanded",String(!!t));mark();
+}
+function mark(){
+ [...$("list").children].forEach((li,i)=>{if(shown.length)li.setAttribute("aria-selected",String(i===active))});
+ if(active>=0&&!$("list").hidden){$("q").setAttribute("aria-activedescendant","o"+active);$("o"+active).scrollIntoView({block:"nearest"})}
+ else $("q").removeAttribute("aria-activedescendant");
+}
+function closeList(){$("list").hidden=true;$("q").setAttribute("aria-expanded","false");$("q").removeAttribute("aria-activedescendant")}
+function pick(it){picked=it;$("q").value=it.ko;$("formMsg").textContent="";closeList();$("n").focus();$("n").select()}
+$("q").oninput=()=>{picked=null;openList()};
+$("q").onfocus=()=>{if(!picked&&$("q").value) openList()};
+$("q").onblur=closeList;
+$("q").onkeydown=e=>{
+ if(e.isComposing) return;
+ if(e.key==="Escape") return closeList();
+ if($("list").hidden||!shown.length) return;
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();active=(active+(e.key==="ArrowDown"?1:-1)+shown.length)%shown.length;mark()}
+ else if(e.key==="Enter"){e.preventDefault();pick(shown[active])}
+};
+$("add").onsubmit=e=>{
+ e.preventDefault();
+ if(!picked){
+  const k=norm($("q").value),same=k?[...items.values()].filter(i=>i.key===k||i.keyEn===k):[];
+  if(same.length===1) picked=same[0];
+ }
+ const n=readQty($("n").value);
+ if(!picked){$("formMsg").textContent="목록에서 아이템을 골라 주세요.";$("q").focus();return}
+ if(!n){$("formMsg").textContent="개수는 1 이상의 정수로 넣어 주세요.";$("n").focus();return}
+ const had=cart.find(x=>x.id===picked.id);
+ if(had) had.n+=n; else cart.push({id:picked.id,n});
+ store.set("cart",cart);picked=null;$("q").value="";$("n").value=1;$("formMsg").textContent="";closeList();render();$("q").focus();
+};
+$("add").noValidate=true;
+$("basis").value=store.get("basis","min_buyout");
+$("basis").onchange=()=>{store.set("basis",$("basis").value);render()};
+$("clear").onclick=()=>{if(confirm("목록을 모두 지울까요?")){cart=[];store.set("cart",cart);render()}};
+$("refresh").onclick=()=>refresh(true);
+
+rebuild();render();refresh(false);
+setInterval(()=>{if(!document.hidden) refresh(false)},60e3);
+</script>
+</body>
+</html>
