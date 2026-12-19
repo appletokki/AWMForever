@@ -87,10 +87,9 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
  <h2>설치와 업데이트</h2>
  <p class="lead">새 버전으로 바꿀 때도 똑같이 하면 됩니다. 설정과 담아 둔 목록은 그대로 남습니다.</p>
  <ol class="steps">
-  <li><h3>와우를 완전히 끕니다</h3><p>새 파일이 추가된 버전은 <kbd>/reload</kbd>만으로 적용되지 않습니다.</p></li>
   <li><h3>압축을 풉니다</h3><p>안에 <code>UndercityCalc</code> 폴더가 하나 들어 있습니다.</p></li>
-  <li><h3>애드온 폴더에 넣습니다</h3><p>와우 설치 폴더의 <code>_forever_\Interface\AddOns</code> 안입니다. 이전 버전이 있으면 덮어씁니다.</p></li>
-  <li><h3>와우를 켭니다</h3><p>접속한 뒤 채팅창에 <kbd>/경매계산</kbd>을 입력하면 창이 열립니다.</p></li>
+  <li><h3>애드온 폴더에 넣습니다</h3><p>와우 설치 폴더의 <code>_forever_\Interface\AddOns</code> 안입니다. 이미 있으면 덮어씁니다.</p></li>
+  <li><h3><kbd>/reload</kbd>를 입력합니다</h3><p>와우를 끄지 않아도 됩니다. 그다음 채팅창에 <kbd>/경매계산</kbd>을 입력하면 창이 열립니다.</p></li>
  </ol>
 </div></section>
 
@@ -170,7 +169,7 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 <section class="band" id="help"><div class="in">
  <h2>문제 해결</h2>
  <div class="qa">
- <details open><summary>창이 열리지 않아요</summary><p>폴더가 <code>AddOns\UndercityCalc\UndercityCalc.toc</code> 모양인지 확인하세요. 압축을 풀 때 폴더가 한 겹 더 생기면 인식되지 않습니다. 캐릭터 선택 화면의 애드온 목록에서 켜져 있는지도 확인하고, 와우를 완전히 껐다 켜세요.</p></details>
+ <details open><summary>창이 열리지 않아요</summary><p>폴더가 <code>AddOns\UndercityCalc\UndercityCalc.toc</code> 모양인지 확인하세요. 압축을 풀 때 폴더가 한 겹 더 생기면 인식되지 않습니다. 캐릭터 선택 화면의 애드온 목록에서 켜져 있는지도 확인하고, 채팅창에 <kbd>/reload</kbd>를 입력하세요.</p></details>
  <details><summary>시세가 비어 있어요</summary><p>경매장을 열고 오른쪽 위의 [전체 시세 읽기]를 누르세요. 다 읽을 때까지 경매장에서 다른 검색을 하지 않는 것이 좋습니다.</p></details>
  <details><summary>다른 유저의 시세가 오지 않아요</summary><p>같은 버전의 애드온을 쓰는 다른 유저가 접속해 있어야 합니다. [유저끼리 시세 나누기]에 마우스를 올리면 연결 상태와 받은 개수가 나옵니다. 채팅 채널 10개가 모두 차 있으면 연결되지 않으니 하나를 나가고, 전송은 전투 중에는 쉽니다.</p></details>
  <details><summary>검색하는데 경매장 목록이 바뀌어요</summary><p>[시세 찾기] 화면 아래의 [오래된 시세 자동 갱신]을 끄세요. 켜 두더라도 직접 검색한 뒤 3분 동안은 목록을 건드리지 않습니다.</p></details>

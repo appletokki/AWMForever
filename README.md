@@ -4,19 +4,16 @@
 
 ## 다운로드
 
-**[UndercityCalc.zip 받기 (최신 버전)](https://github.com/appletokki/UndercityCalc/releases/latest/download/UndercityCalc.zip)**
-
-지난 버전과 바뀐 점은 [Releases](https://github.com/appletokki/UndercityCalc/releases)에 있습니다.
+**[UndercityCalc.zip 받기](https://github.com/appletokki/UndercityCalc/releases/latest/download/UndercityCalc.zip)**
 
 > 초록색 [Code] 버튼의 [Download ZIP]은 웹 페이지까지 묶은 파일이라 애드온으로 바로 쓸 수 없습니다. 위 링크로 받아 주세요.
 
 ## 설치
 
-1. 와우를 완전히 끕니다.
-2. 받은 파일의 압축을 풉니다.
-3. `UndercityCalc` 폴더를 와우 설치 폴더의 `_forever_\Interface\AddOns` 안에 넣습니다. 이전 버전이 있으면 덮어씁니다.
-4. 와우를 켜고 캐릭터 선택 화면의 애드온 목록에서 켜져 있는지 확인합니다.
-5. 게임에서 경매장을 한 번 열면 전체 시세를 자동으로 읽습니다.
+1. 받은 파일의 압축을 풉니다.
+2. `UndercityCalc` 폴더를 와우 설치 폴더의 `_forever_\Interface\AddOns` 안에 넣습니다. 이미 있으면 덮어씁니다.
+3. 게임 채팅창에 `/reload`를 입력합니다. 와우를 끄지 않아도 됩니다.
+4. 게임에서 경매장을 한 번 열면 전체 시세를 자동으로 읽습니다.
 
 창은 채팅창에 `/경매계산` 또는 `/ucalc`를 입력하거나, 경매장 창 위의 [계산기] 버튼으로 엽니다.
 
