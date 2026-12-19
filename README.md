@@ -1,22 +1,22 @@
-# Under Auction
+# AWM Forever (AuctionWithMe)
 
 와우 포에버의 유저 참여 경매 애드온입니다. 유저끼리 경매장에서 본 시세를 나누고, 그 시세로 구매, 판매, 제작 비용을 계산합니다.
 
 ## 다운로드
 
-**[UnderAuction.zip 받기](https://github.com/appletokki/UnderAuction/releases/latest/download/UnderAuction.zip)**
+**[AWMForever.zip 받기](https://github.com/appletokki/AWMForever/releases/latest/download/AWMForever.zip)**
 
 > 초록색 [Code] 버튼의 [Download ZIP]은 웹 페이지까지 묶은 파일이라 애드온으로 바로 쓸 수 없습니다. 위 링크로 받아 주세요.
 
 ## 설치
 
 1. 받은 파일의 압축을 풉니다.
-2. `UnderAuction` 폴더를 와우 설치 폴더의 `_forever_\Interface\AddOns` 안에 넣습니다. 이미 있으면 덮어씁니다.
+2. `AWMForever` 폴더를 와우 설치 폴더의 `_forever_\Interface\AddOns` 안에 넣습니다. 이미 있으면 덮어씁니다.
 3. 게임 채팅창에 `/reload`를 입력합니다. 와우를 끄지 않아도 됩니다. 처음 설치한 분은 애드온이 목록에 나타나지 않을 수 있습니다. 그럴 때는 와우를 한 번 껐다 켜 주세요.
-   예전 이름(UndercityCalc)을 쓰던 분은 옛 폴더를 지우지 말고 새 폴더를 함께 넣으세요. 처음 접속할 때 저장된 시세와 목록을 옮겨 옵니다. 캐릭터마다 한 번씩 접속한 뒤에 옛 폴더를 지우면 됩니다.
+   예전 이름(UnderAuction, UndercityCalc)을 쓰던 분은 옛 폴더를 지우지 말고 새 폴더를 함께 넣으세요. 처음 접속할 때 저장된 시세와 목록을 옮겨 옵니다. 캐릭터마다 한 번씩 접속한 뒤에 옛 폴더를 지우면 됩니다.
 4. 게임에서 경매장을 한 번 열면 전체 시세를 자동으로 읽습니다.
 
-창은 채팅창에 `/경매계산` 또는 `/ua`를 입력하거나, 경매장 창 위의 [계산기] 버튼으로 엽니다.
+창은 채팅창에 `/awm` 또는 `/경매계산`을 입력하거나, 경매장 창 위의 [계산기] 버튼으로 엽니다.
 
 ## 기능
 
@@ -25,6 +25,8 @@
 - **0.5티어 퀘스트 골드 계산기**: 퀘스트별 재료와 남은 비용을 계산합니다. (호드 기준)
 - **제작 손익계산기**: 재료를 사서 만들면 이익인지 비교합니다.
 - **숙련 골드계산기**: 전문기술을 싸게 올리는 순서와 이익이 나는 제작을 추천합니다.
-- **유저끼리 시세 나누기**: 같은 진영 유저끼리 새로 본 시세와 지난 시세를 자동으로 나눕니다. (한국 PvP 서버 전용, 끌 수 있음)
+- **유저끼리 시세 나누기**: 같은 진영 유저끼리 새로 본 시세와 지난 시세를 숨은 귓속말로 자동으로 나눕니다. 캐릭터 이름은 상대에게 전달됩니다. (한국 PvP 서버 전용, 끌 수 있음)
 
-자세한 사용법은 [설명서](https://appletokki.github.io/UnderAuction/addon/)에 있습니다.
+자세한 사용법은 게임 안 창의 [사용 방법] 탭과 압축 파일 안의 `README.txt`에 있습니다.
+
+웹에서 쓰는 계산기: https://appletokki.github.io/AWMForever/
